@@ -1,0 +1,5 @@
+package com.example.operadoratelefonos;
+
+public enum Estado {
+    LLAMADA_SALIENTE, LLAMADA_ACTIVA, LLAMADA_ENTRANTE, LLAMADA_RECHAZADA, LLAMADA_FINALIZADA, LLAMADA_ERROR;
+}
