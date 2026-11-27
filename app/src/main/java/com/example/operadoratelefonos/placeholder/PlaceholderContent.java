@@ -40,14 +40,14 @@ public class PlaceholderContent {
     }
 
     private static FrmTelefono createPlaceholderItem(int position) {
-        return new FrmTelefono(String.valueOf(position), "Item " + position, makeDetails(position));
+        return FrmTelefono.newInstance(position);
     }
 
     private static String makeDetails(int position) {
         StringBuilder builder = new StringBuilder();
         builder.append("Details about Item: ").append(position);
         for (int i = 0; i < position; i++) {
-            builder.append("\nMore details information here.");
+            builder.append("\nThis are usable phones.");
         }
         return builder.toString();
     }

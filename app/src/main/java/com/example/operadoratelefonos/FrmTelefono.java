@@ -29,9 +29,13 @@ public class FrmTelefono extends Fragment {
     private static int numCreado;
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_NUM_TELEFONO = "numTelefono";
+    private static final String ARG_NUM_RECIBIDAS = "numRecibidas";
+    private static final String ARG_NUM_SALIDAS = "numSalidas";
     private Integer numTelefono;
     private int id;
     private Estado estado;
+    private int numRecibidas;
+    private int numSalidas;
     private ListeneFrmTelefono listener;
     private TextView txtViewNumero;
     private EditText edTxtNumSalida;
@@ -48,10 +52,12 @@ public class FrmTelefono extends Fragment {
      * @param numTelefono numero de teléfono (o null para dejar el id).
      * @return A new instance of fragment FrmTelefono.
      */
-    public static FrmTelefono newInstance(Integer numTelefono) {
+    public static FrmTelefono newInstance(Integer numTelefono, Integer numRecibidas, Integer numSalidas) {
         FrmTelefono fragment = new FrmTelefono();
         Bundle args = new Bundle();
         args.putInt(ARG_NUM_TELEFONO, numTelefono);
+        args.putInt(ARG_NUM_RECIBIDAS, numRecibidas);
+        args.putInt(ARG_NUM_SALIDAS, numSalidas);
         fragment.setArguments(args);
         return fragment;
     }
@@ -62,6 +68,8 @@ public class FrmTelefono extends Fragment {
         id = ++numCreado;
         if (getArguments() != null) {
             numTelefono = getArguments().getInt(ARG_NUM_TELEFONO, id);
+            numRecibidas = getArguments().getInt(ARG_NUM_RECIBIDAS, 0);
+            numSalidas = getArguments().getInt(ARG_NUM_SALIDAS, 0);
         }
         estado = null;
     }
@@ -94,7 +102,7 @@ public class FrmTelefono extends Fragment {
         edTxtNumSalida = view.findViewById(R.id.edTxtNumSalida);
         imgBoton = view.findViewById(R.id.imgBtn);
         imgBoton.setOnClickListener(this::actiOnClick);
-        actualizarEstado();
+        actualizarEstado(estado);
     }
 
     @Override
@@ -115,24 +123,37 @@ public class FrmTelefono extends Fragment {
         this.listener = listener;
     }
     public void setNumTelefono(Integer numTelefono) { this.numTelefono = numTelefono; }
-    public void setEstado(Estado estado) {
-        this.estado = estado;
-        actualizarEstado();
+    public void setEstado(Estado newEstado) {
+        Estado estadoPrevio = estado;
+        estado = newEstado;
+        actualizarEstado(estadoPrevio);
     }
-    public ListeneFrmTelefono getListener() { return listener; }
-    public int getNumId() { return id; }
+    public ListeneFrmTelefono getListener() {
+        return listener;
+    }
+    public int getNumId() {
+        return id;
+    }
     public static int getNumCreado() { return numCreado; }
 
+    public int getNumRecibidas() {
+        return numRecibidas;
+    }
+
+    public int getNumSalidas() {
+        return numSalidas;
+    }
 
     //Metodos
     private void actiOnClick(View view) {
         if (listener == null) return;
+        Estado estadoPrevio = estado;
         listener.onBtnClick(this, estado);
-        actualizarEstado();
+        actualizarEstado(estadoPrevio);
     }
 
     @SuppressLint("DefaultLocale")
-    private void actualizarEstado() {
+    private void actualizarEstado(Estado estadoPrevio) {
         String mensaje = numTelefono.toString();
         String estado = null;
         switch (this.estado) {
@@ -142,6 +163,11 @@ public class FrmTelefono extends Fragment {
                 imgBoton.setImageResource(android.R.drawable.sym_call_outgoing);
                 break;
             case LLAMADA_ACTIVA:
+                if (estadoPrevio != null && estadoPrevio.equals(Estado.LLAMADA_ENTRANTE)){
+                    numRecibidas++;
+                } else {
+                    numSalidas++;
+                }
                 estado = getString(R.string.String_estado_llamada_saliente);
                 desactivarDial();
                 imgBoton.setImageResource(android.R.drawable.sym_call_outgoing);
@@ -174,6 +200,7 @@ public class FrmTelefono extends Fragment {
         }
         if (estado != null) mensaje = String.format("%d %s %s", numTelefono, estado, edTxtNumSalida.getText().toString());
         txtViewNumero.setText(mensaje);
+        listener.onActualizarEstado(this, this.estado, estadoPrevio);
     }
     private void activarDial(){
         edTxtNumSalida.setText("");
@@ -183,7 +210,14 @@ public class FrmTelefono extends Fragment {
     private void desactivarDial(){
         edTxtNumSalida.setEnabled(false);
     }
+
+    public boolean recibirLlamada(int numLlamando){
+        if(estado != null) return false;
+        setEstado(Estado.LLAMADA_ENTRANTE);
+        return true;
+    }
     public interface ListeneFrmTelefono {
         void onBtnClick(FrmTelefono frmTelefono, Estado estado);
+        default void onActualizarEstado(FrmTelefono frmTelefono, Estado estado, Estado estadoPrevio) { };
     }
 }

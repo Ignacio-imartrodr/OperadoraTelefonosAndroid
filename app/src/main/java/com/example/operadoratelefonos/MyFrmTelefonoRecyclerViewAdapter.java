@@ -1,5 +1,6 @@
 package com.example.operadoratelefonos;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
@@ -21,8 +22,9 @@ public class MyFrmTelefonoRecyclerViewAdapter extends RecyclerView.Adapter<MyFrm
         mValues = items;
     }
 
+    @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
 
         return new ViewHolder(FragmentTelefonosBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
 
@@ -31,8 +33,8 @@ public class MyFrmTelefonoRecyclerViewAdapter extends RecyclerView.Adapter<MyFrm
     @Override
     public void onBindViewHolder(final ViewHolder holder, int position) {
         holder.mItem = mValues.get(position);
-        holder.mIdView.setText(mValues.get(position).id);
-        holder.mContentView.setText(mValues.get(position).content);
+        holder.mNumLlamadas.setText(mValues.get(position).getNumId());
+        holder.mContentView.setText(mValues.get(position));
     }
 
     @Override
@@ -41,16 +43,16 @@ public class MyFrmTelefonoRecyclerViewAdapter extends RecyclerView.Adapter<MyFrm
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        public final TextView mIdView;
-        public final TextView mContentView;
+        public final TextView mNumLlamadas;
         public FrmTelefono mItem;
 
         public ViewHolder(FragmentTelefonosBinding binding) {
             super(binding.getRoot());
-            mIdView = binding.itemNumber;
+            mNumLlamadas = binding.getRoot().;
             mContentView = binding.content;
         }
 
+        @NonNull
         @Override
         public String toString() {
             return super.toString() + " '" + mContentView.getText() + "'";
