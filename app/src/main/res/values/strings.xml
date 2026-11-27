@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OperadoraTelefonos</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="String_num_salida">Número a llamar</string>
     <string name="Botón_llamada_description">Telefóno listo para llamar</string>
@@ -11,4 +10,6 @@
     <string name="String_estado_llamada_error">*</string>
     <string name="String_estado_idle">...</string>
     <string name="Lista_telefonos_description">Lista de telefonos y sus llamadas realizadas utilizables</string>
+    <string name="title_centralita">Centralita de Teléfonos</string>
+    <string name="Botón_reload_description">Genera una nueva lista de teléfonos</string>
 </resources>

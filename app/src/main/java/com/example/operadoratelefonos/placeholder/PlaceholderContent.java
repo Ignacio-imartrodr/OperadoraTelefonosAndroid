@@ -8,27 +8,24 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Helper class for providing sample content for user interfaces created by
- * Android template wizards.
- * <p>
- * TODO: Replace all uses of this class before publishing your app.
+ * Clase auxiliar para proveer datos de prueba.
  */
 public class PlaceholderContent {
 
     /**
-     * An array of sample (placeholder) items.
+     * Lista de elementos de prueba (teléfonos).
      */
     public static final List<FrmTelefono> ITEMS = new ArrayList<FrmTelefono>();
 
     /**
-     * A map of sample (placeholder) items, by ID.
+     * Mapa de elementos de prueba por ID.
      */
     public static final Map<Integer, FrmTelefono> ITEM_MAP = new HashMap<Integer, FrmTelefono>();
 
     private static final int COUNT = 25;
 
     static {
-        // Add some sample items.
+        // Añadir elementos de prueba
         for (int i = 1; i <= COUNT; i++) {
             addItem(createPlaceholderItem(i));
         }
@@ -40,15 +37,7 @@ public class PlaceholderContent {
     }
 
     private static FrmTelefono createPlaceholderItem(int position) {
-        return FrmTelefono.newInstance(position);
-    }
-
-    private static String makeDetails(int position) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Details about Item: ").append(position);
-        for (int i = 0; i < position; i++) {
-            builder.append("\nThis are usable phones.");
-        }
-        return builder.toString();
+        // Por defecto activamos mostrarContadores = true
+        return FrmTelefono.newInstance(position, true);
     }
 }

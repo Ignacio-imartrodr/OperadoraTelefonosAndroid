@@ -1,16 +1,7 @@
 package com.example.operadoratelefonos;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,7 +9,15 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.operadoratelefonos.placeholder.PlaceholderContent;
+
+import java.util.Locale;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -26,70 +25,87 @@ import com.example.operadoratelefonos.placeholder.PlaceholderContent;
  * create an instance of this fragment.
  */
 public class FrmTelefono extends Fragment {
-    private static int numCreado;
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+
     private static final String ARG_NUM_TELEFONO = "numTelefono";
     private static final String ARG_NUM_RECIBIDAS = "numRecibidas";
     private static final String ARG_NUM_SALIDAS = "numSalidas";
-    private Integer numTelefono;
+    private static final String ARG_MOSTRAR_CONTADORES = "mostrarContadores";
+
+    private int numTelefono;
     private int id;
     private Estado estado;
     private int numRecibidas;
     private int numSalidas;
+    private boolean mostrarContadores;
+
     private ListeneFrmTelefono listener;
+
     private TextView txtViewNumero;
     private EditText edTxtNumSalida;
+    private TextView txtViewContadores;
     private ImageButton imgBoton;
 
     public FrmTelefono() {
-        // Required empty public constructor
+        // Constructor público requerido por Android
     }
 
     /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
+     * Factoría para crear una nueva instancia con los parámetros requeridos.
      *
-     * @param numTelefono numero de teléfono (o null para dejar el id).
-     * @return A new instance of fragment FrmTelefono.
+     * @param numTelefono       Número de teléfono.
+     * @param numRecibidas      Número de llamadas ya recibidas.
+     * @param numSalidas        Número de llamadas realizadas.
+     * @param mostrarContadores Booleano para decidir si se muestra el contador al lado del botón.
+     * @return Una nueva instancia de FrmTelefono.
      */
-    public static FrmTelefono newInstance(Integer numTelefono, Integer numRecibidas, Integer numSalidas) {
+    public static FrmTelefono newInstance(int numTelefono, int numRecibidas, int numSalidas, boolean mostrarContadores) {
         FrmTelefono fragment = new FrmTelefono();
         Bundle args = new Bundle();
         args.putInt(ARG_NUM_TELEFONO, numTelefono);
         args.putInt(ARG_NUM_RECIBIDAS, numRecibidas);
         args.putInt(ARG_NUM_SALIDAS, numSalidas);
+        args.putBoolean(ARG_MOSTRAR_CONTADORES, mostrarContadores);
         fragment.setArguments(args);
         return fragment;
     }
 
+    public static FrmTelefono newInstance(int numTelefono, int numRecibidas, int numSalidas) {
+        return newInstance(numTelefono, numRecibidas, numSalidas, true);
+    }
+
+    public static FrmTelefono newInstance(int numTelefono, boolean mostrarContadores) {
+        return newInstance(numTelefono, 0, 0, mostrarContadores);
+    }
+
+    public static FrmTelefono newInstance(int numTelefono) {
+        return newInstance(numTelefono, 0, 0, true);
+    }
+
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        id = ++numCreado;
         if (getArguments() != null) {
-            numTelefono = getArguments().getInt(ARG_NUM_TELEFONO, id);
+            numTelefono = getArguments().getInt(ARG_NUM_TELEFONO, 0);
             numRecibidas = getArguments().getInt(ARG_NUM_RECIBIDAS, 0);
             numSalidas = getArguments().getInt(ARG_NUM_SALIDAS, 0);
+            mostrarContadores = getArguments().getBoolean(ARG_MOSTRAR_CONTADORES, true);
         }
+        id = numTelefono;
         estado = null;
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_telefono, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_telefonos_list, container, false);
 
-        // Set the adapter
         if (view instanceof RecyclerView) {
             Context context = view.getContext();
             RecyclerView recyclerView = (RecyclerView) view;
-            if (id <= 1) {
-                recyclerView.setLayoutManager(new LinearLayoutManager(context));
-            } else {
-                recyclerView.setLayoutManager(new GridLayoutManager(context, id));
-            }
+            recyclerView.setLayoutManager(new LinearLayoutManager(context));
             recyclerView.setAdapter(new MyFrmTelefonoRecyclerViewAdapter(PlaceholderContent.ITEMS));
+        } else {
+            view = inflater.inflate(R.layout.fragment_telefono, container, false);
         }
         return view;
     }
@@ -97,44 +113,81 @@ public class FrmTelefono extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Obtener las referencias de los elementos definidos en el XML
+
         txtViewNumero = view.findViewById(R.id.txtViewNumero);
         edTxtNumSalida = view.findViewById(R.id.edTxtNumSalida);
+        txtViewContadores = view.findViewById(R.id.txtViewContadores);
         imgBoton = view.findViewById(R.id.imgBtn);
-        imgBoton.setOnClickListener(this::actiOnClick);
-        actualizarEstado(estado);
+
+        if (imgBoton != null) {
+            imgBoton.setOnClickListener(this::onActionButtonClick);
+        }
+
+        // Actualizar UI inicial cuando las vistas estén listas
+        actualizarUI(null);
     }
 
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         if (listener == null && context instanceof ListeneFrmTelefono) {
-            setListener((ListeneFrmTelefono) context);
+            listener = (ListeneFrmTelefono) context;
         }
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
+    public void onDetach() {
+        super.onDetach();
+        listener = null;
     }
 
-    //Getters y Setters
-    public void setListener(ListeneFrmTelefono listener){
+    // Getters y Setters
+    public void setListener(ListeneFrmTelefono listener) {
         this.listener = listener;
     }
-    public void setNumTelefono(Integer numTelefono) { this.numTelefono = numTelefono; }
-    public void setEstado(Estado newEstado) {
-        Estado estadoPrevio = estado;
-        estado = newEstado;
-        actualizarEstado(estadoPrevio);
-    }
+
     public ListeneFrmTelefono getListener() {
         return listener;
     }
+
+    public void setNumTelefono(int numTelefono) {
+        this.numTelefono = numTelefono;
+        if (isViewCreated()) {
+            actualizarUI(estado);
+        }
+    }
+
+    public boolean isMostrarContadores() {
+        return mostrarContadores;
+    }
+
+    public void setMostrarContadores(boolean mostrarContadores) {
+        this.mostrarContadores = mostrarContadores;
+        if (isViewCreated()) {
+            actualizarUI(estado);
+        }
+    }
+
+    public void setEstado(Estado newEstado) {
+        if (this.estado == newEstado) return;
+
+        Estado estadoPrevio = this.estado;
+        this.estado = newEstado;
+
+        actualizarContadores(estadoPrevio, newEstado);
+
+        if (isViewCreated()) {
+            actualizarUI(estadoPrevio);
+        }
+
+        if (listener != null) {
+            listener.onActualizarEstado(this, this.estado, estadoPrevio);
+        }
+    }
+
     public int getNumId() {
         return id;
     }
-    public static int getNumCreado() { return numCreado; }
 
     public int getNumRecibidas() {
         return numRecibidas;
@@ -144,80 +197,138 @@ public class FrmTelefono extends Fragment {
         return numSalidas;
     }
 
-    //Metodos
-    private void actiOnClick(View view) {
-        if (listener == null) return;
-        Estado estadoPrevio = estado;
-        listener.onBtnClick(this, estado);
-        actualizarEstado(estadoPrevio);
+    public Estado getEstado() {
+        return estado;
     }
 
-    @SuppressLint("DefaultLocale")
-    private void actualizarEstado(Estado estadoPrevio) {
-        String mensaje = numTelefono.toString();
-        String estado = null;
-        switch (this.estado) {
-            case LLAMADA_SALIENTE:
-                estado = getString(R.string.String_estado_idle);
-                desactivarDial();
-                imgBoton.setImageResource(android.R.drawable.sym_call_outgoing);
-                break;
-            case LLAMADA_ACTIVA:
-                if (estadoPrevio != null && estadoPrevio.equals(Estado.LLAMADA_ENTRANTE)){
-                    numRecibidas++;
-                } else {
-                    numSalidas++;
-                }
-                estado = getString(R.string.String_estado_llamada_saliente);
-                desactivarDial();
-                imgBoton.setImageResource(android.R.drawable.sym_call_outgoing);
-                break;
-            case LLAMADA_ENTRANTE:
-                estado = getString(R.string.String_estado_llamada_entrante);
-                desactivarDial();
-                imgBoton.setImageResource(android.R.drawable.sym_call_incoming);
-                break;
-            case LLAMADA_RECHAZADA:
-                estado = getString(R.string.String_estado_llamada_rechazada);
-                desactivarDial();
-                imgBoton.setImageResource(android.R.drawable.sym_call_missed);
-                break;
-            case LLAMADA_FINALIZADA:
-                estado = getString(R.string.String_estado_llamada_finalizada);
-                activarDial();
-                imgBoton.setImageResource(android.R.drawable.stat_sys_phone_call);
-                break;
-            case LLAMADA_ERROR:
-                estado = getString(R.string.String_estado_llamada_error);
-                activarDial();
-                imgBoton.setImageResource(android.R.drawable.stat_notify_error);
-                break;
-
-            default:
-                activarDial();
-                imgBoton.setImageResource(android.R.drawable.ic_menu_call);
-                break;
+    public String getNumSalidaIngresado() {
+        if (edTxtNumSalida != null && edTxtNumSalida.getText() != null) {
+            return edTxtNumSalida.getText().toString().trim();
         }
-        if (estado != null) mensaje = String.format("%d %s %s", numTelefono, estado, edTxtNumSalida.getText().toString());
-        txtViewNumero.setText(mensaje);
-        listener.onActualizarEstado(this, this.estado, estadoPrevio);
-    }
-    private void activarDial(){
-        edTxtNumSalida.setText("");
-        edTxtNumSalida.setEnabled(true);
+        return "";
     }
 
-    private void desactivarDial(){
-        edTxtNumSalida.setEnabled(false);
+    // Acciones de UI
+    private void onActionButtonClick(View view) {
+        if (listener == null) return;
+        listener.onBtnClick(this, estado);
     }
 
-    public boolean recibirLlamada(int numLlamando){
-        if(estado != null) return false;
+    private void actualizarContadores(Estado estadoPrevio, Estado nuevoEstado) {
+        if (nuevoEstado == Estado.LLAMADA_ACTIVA) {
+            if (estadoPrevio == Estado.LLAMADA_ENTRANTE) {
+                numRecibidas++;
+            } else {
+                numSalidas++;
+            }
+        }
+    }
+
+    /**
+     * Renderiza la interfaz de usuario de forma limpia y sin efectos secundarios.
+     */
+    private void actualizarUI(@Nullable Estado estadoPrevio) {
+        if (!isViewCreated()) return;
+
+        String estadoTexto = "";
+        String numeroSalida = edTxtNumSalida != null && edTxtNumSalida.getText() != null
+                ? edTxtNumSalida.getText().toString() : "";
+        int iconRes = android.R.drawable.ic_menu_call;
+
+        if (estado != null) {
+            switch (estado) {
+                case LLAMADA_SALIENTE:
+                    estadoTexto = getString(R.string.String_estado_llamada_saliente);
+                    desactivarDial();
+                    iconRes = android.R.drawable.sym_call_outgoing;
+                    break;
+
+                case LLAMADA_ACTIVA:
+                    estadoTexto = getString(R.string.String_estado_llamada_saliente);
+                    desactivarDial();
+                    iconRes = android.R.drawable.sym_call_outgoing;
+                    break;
+
+                case LLAMADA_ENTRANTE:
+                    estadoTexto = getString(R.string.String_estado_llamada_entrante);
+                    desactivarDial();
+                    iconRes = android.R.drawable.sym_call_incoming;
+                    break;
+
+                case LLAMADA_RECHAZADA:
+                    estadoTexto = getString(R.string.String_estado_llamada_rechazada);
+                    desactivarDial();
+                    iconRes = android.R.drawable.sym_call_missed;
+                    break;
+
+                case LLAMADA_FINALIZADA:
+                    estadoTexto = getString(R.string.String_estado_llamada_finalizada);
+                    activarDial();
+                    iconRes = android.R.drawable.stat_sys_phone_call;
+                    break;
+
+                case LLAMADA_ERROR:
+                    estadoTexto = getString(R.string.String_estado_llamada_error);
+                    activarDial();
+                    iconRes = android.R.drawable.stat_notify_error;
+                    break;
+
+                default:
+                    activarDial();
+                    break;
+            }
+        } else {
+            activarDial();
+        }
+
+        if (txtViewNumero != null) {
+            String mensaje = String.format(Locale.getDefault(), "%d %s %s", numTelefono, estadoTexto, numeroSalida);
+            txtViewNumero.setText(mensaje);
+        }
+
+        if (imgBoton != null) {
+            imgBoton.setImageResource(iconRes);
+        }
+
+        if (txtViewContadores != null) {
+            if (mostrarContadores) {
+                txtViewContadores.setVisibility(View.VISIBLE);
+                txtViewContadores.setText(String.format(Locale.getDefault(), "Rec: %d | Sal: %d", numRecibidas, numSalidas));
+            } else {
+                txtViewContadores.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void activarDial() {
+        if (edTxtNumSalida != null) {
+            edTxtNumSalida.setText("");
+            edTxtNumSalida.setEnabled(true);
+        }
+    }
+
+    private void desactivarDial() {
+        if (edTxtNumSalida != null) {
+            edTxtNumSalida.setText("");
+            edTxtNumSalida.setEnabled(false);
+        }
+    }
+
+    private boolean isViewCreated() {
+        return getView() != null && isAdded();
+    }
+
+    public boolean recibirLlamada(int numLlamando) {
+        if (estado != null) return false;
+        if (edTxtNumSalida != null) {
+            edTxtNumSalida.setText(String.valueOf(numLlamando));
+        }
         setEstado(Estado.LLAMADA_ENTRANTE);
         return true;
     }
+
     public interface ListeneFrmTelefono {
         void onBtnClick(FrmTelefono frmTelefono, Estado estado);
-        default void onActualizarEstado(FrmTelefono frmTelefono, Estado estado, Estado estadoPrevio) { };
+        default void onActualizarEstado(FrmTelefono frmTelefono, Estado estado, Estado estadoPrevio) { }
     }
 }
