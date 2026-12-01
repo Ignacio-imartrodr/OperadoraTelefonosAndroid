@@ -30,7 +30,6 @@ public class MainActivity extends AppCompatActivity implements FrmTelefono.Liste
         });
 
         if (savedInstanceState == null) {
-            // Instanciar FrmAutoListTelefonos con cantidadMin=2, cantidadMax=6, mostrarContadores=true
             frmAutoListTelefonos = FrmAutoListTelefonos.newInstance(2, 6, true);
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.container_list, frmAutoListTelefonos)
@@ -44,8 +43,10 @@ public class MainActivity extends AppCompatActivity implements FrmTelefono.Liste
     public void onBtnClick(FrmTelefono srcTelefono, Estado estadoActual) {
         if (srcTelefono == null) return;
 
-        if (estadoActual == null || estadoActual == Estado.LLAMADA_FINALIZADA || estadoActual == Estado.LLAMADA_ERROR) {
+        if (estadoActual == null) {
             iniciarLlamada(srcTelefono);
+        } else if (estadoActual == Estado.LLAMADA_FINALIZADA || estadoActual == Estado.LLAMADA_ERROR) {
+            srcTelefono.setEstado(null); // Limpiar estado al pulsar el botón
         } else if (estadoActual == Estado.LLAMADA_ENTRANTE) {
             aceptarLlamadaEntrante(srcTelefono);
         } else if (estadoActual == Estado.LLAMADA_SALIENTE || estadoActual == Estado.LLAMADA_ACTIVA) {
@@ -77,7 +78,6 @@ public class MainActivity extends AppCompatActivity implements FrmTelefono.Liste
         FrmTelefono targetTelefono = buscarTelefono(targetNum);
 
         if (targetTelefono != null) {
-            // CASO A: Teléfono INTERNO en la lista
             Estado estadoTarget = targetTelefono.getEstado();
             boolean estaLibre = (estadoTarget == null || estadoTarget == Estado.LLAMADA_FINALIZADA || estadoTarget == Estado.LLAMADA_ERROR);
 
@@ -91,7 +91,6 @@ public class MainActivity extends AppCompatActivity implements FrmTelefono.Liste
                 srcTelefono.setEstado(Estado.LLAMADA_ERROR);
             }
         } else {
-            // CASO B: Teléfono EXTERNO no presente en la lista (descuelga automáticamente)
             srcTelefono.setEstado(Estado.LLAMADA_ACTIVA);
         }
     }

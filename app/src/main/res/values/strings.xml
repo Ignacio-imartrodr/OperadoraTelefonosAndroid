@@ -4,11 +4,11 @@
     <string name="String_num_salida">Número a llamar</string>
     <string name="Botón_llamada_description">Telefóno listo para llamar</string>
     <string name="String_estado_llamada_saliente"><![CDATA[>]]></string>
-    <string name="String_estado_llamada_entrante"><![CDATA[>]]></string>
+    <string name="String_estado_llamada_entrante"><![CDATA[<]]></string>
     <string name="String_estado_llamada_rechazada">x</string>
     <string name="String_estado_llamada_finalizada">-</string>
     <string name="String_estado_llamada_error">*</string>
-    <string name="String_estado_idle">...</string>
+    <string name="String_estado_llamada_activa">…</string>
     <string name="Lista_telefonos_description">Lista de telefonos y sus llamadas realizadas utilizables</string>
     <string name="title_centralita">Centralita de Teléfonos</string>
     <string name="Botón_reload_description">Genera una nueva lista de teléfonos</string>

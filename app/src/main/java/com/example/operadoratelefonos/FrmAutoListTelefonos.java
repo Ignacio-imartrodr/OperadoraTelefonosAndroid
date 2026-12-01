@@ -4,12 +4,14 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.fragment.app.FragmentContainerView;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -19,7 +21,7 @@ import java.util.Random;
 
 /**
  * Fragmento que gestiona una lista dinámica de teléfonos (FrmTelefono)
- * utilizando un RecyclerView y un FloatingActionButton para regenerarla.
+ * utilizando un LinearLayout (ScrollView) y un FloatingActionButton para regenerarla.
  */
 public class FrmAutoListTelefonos extends Fragment {
 
@@ -34,8 +36,7 @@ public class FrmAutoListTelefonos extends Fragment {
     private boolean mostrarContadores = true;
 
     private final List<FrmTelefono> listTelefonos = new ArrayList<>();
-    private MyFrmTelefonoRecyclerViewAdapter adapter;
-    private FloatingActionButton flBtnReload;
+    private LinearLayout listContainer;
 
     public FrmAutoListTelefonos() {
         // Constructor público requerido por Android
@@ -52,18 +53,6 @@ public class FrmAutoListTelefonos extends Fragment {
         args.putBoolean(ARG_CONTADORES, mostrarContadores);
         fragment.setArguments(args);
         return fragment;
-    }
-
-    public static FrmAutoListTelefonos newInstance(int cantidadMin, int cantidadMax) {
-        return newInstance(cantidadMin, cantidadMax, true);
-    }
-
-    public static FrmAutoListTelefonos newInstance(int cantidadMax) {
-        return newInstance(1, cantidadMax, true);
-    }
-
-    public static FrmAutoListTelefonos newInstance() {
-        return newInstance(1, 10, true);
     }
 
     @Override
@@ -86,27 +75,45 @@ public class FrmAutoListTelefonos extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        RecyclerView recyclerView = view.findViewById(R.id.list);
-        if (recyclerView != null) {
-            recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-            adapter = new MyFrmTelefonoRecyclerViewAdapter(listTelefonos);
-            recyclerView.setAdapter(adapter);
-        }
+        listContainer = view.findViewById(R.id.listContainer);
+        FloatingActionButton flBtnReload = view.findViewById(R.id.flBtnReload);
 
-        flBtnReload = view.findViewById(R.id.flBtnReload);
         if (flBtnReload != null) {
             flBtnReload.setOnClickListener(v -> generarTelefonos());
         }
 
         // Generar lista inicial
-        generarTelefonos();
+        if (savedInstanceState == null) {
+            generarTelefonos();
+        } else {
+            // Recuperar fragmentos ya existentes tras rotar pantalla
+            listTelefonos.clear();
+            for (Fragment fragment : getChildFragmentManager().getFragments()) {
+                if (fragment instanceof FrmTelefono) {
+                    listTelefonos.add((FrmTelefono) fragment);
+                }
+            }
+        }
     }
 
     /**
      * Genera de forma aleatoria entre cantidadMin y cantidadMax teléfonos con números consecutivos.
      */
     public void generarTelefonos() {
+        if (listContainer == null) return;
+
         listTelefonos.clear();
+        listContainer.removeAllViews();
+
+        FragmentManager childFm = getChildFragmentManager();
+        FragmentTransaction ft = childFm.beginTransaction();
+
+        // Eliminar fragmentos anteriores del FragmentManager para no acumular memoria
+        for (Fragment fragment : childFm.getFragments()) {
+            if (fragment instanceof FrmTelefono) {
+                ft.remove(fragment);
+            }
+        }
 
         int min = Math.max(1, cantidadMin);
         int max = Math.max(min, cantidadMax);
@@ -115,42 +122,24 @@ public class FrmAutoListTelefonos extends Fragment {
         for (int i = 0; i < cantidad; i++) {
             int numTelefono = 101 + i;
             FrmTelefono tel = FrmTelefono.newInstance(numTelefono, mostrarContadores);
-            if (getActivity() instanceof FrmTelefono.ListeneFrmTelefono) {
-                tel.setListener((FrmTelefono.ListeneFrmTelefono) getActivity());
-            }
+            
+            // Crear contenedor dinámico para alojar al FrmTelefono
+            FragmentContainerView fcv = new FragmentContainerView(requireContext());
+            fcv.setId(View.generateViewId());
+            fcv.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+            
+            listContainer.addView(fcv);
+            ft.add(fcv.getId(), tel);
             listTelefonos.add(tel);
         }
 
-        if (adapter != null) {
-            adapter.notifyDataSetChanged();
-        }
+        ft.commit();
     }
 
     public List<FrmTelefono> getListaTelefonos() {
         return listTelefonos;
-    }
-
-    public int getCantidadMin() {
-        return cantidadMin;
-    }
-
-    public void setCantidadMin(int cantidadMin) {
-        this.cantidadMin = cantidadMin;
-    }
-
-    public int getCantidadMax() {
-        return cantidadMax;
-    }
-
-    public void setCantidadMax(int cantidadMax) {
-        this.cantidadMax = cantidadMax;
-    }
-
-    public boolean isMostrarContadores() {
-        return mostrarContadores;
-    }
-
-    public void setMostrarContadores(boolean mostrarContadores) {
-        this.mostrarContadores = mostrarContadores;
     }
 }

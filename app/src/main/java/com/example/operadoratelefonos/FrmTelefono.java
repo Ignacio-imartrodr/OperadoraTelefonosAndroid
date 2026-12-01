@@ -12,10 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.operadoratelefonos.placeholder.PlaceholderContent;
 
 import java.util.Locale;
 
@@ -97,17 +94,7 @@ public class FrmTelefono extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_telefonos_list, container, false);
-
-        if (view instanceof RecyclerView) {
-            Context context = view.getContext();
-            RecyclerView recyclerView = (RecyclerView) view;
-            recyclerView.setLayoutManager(new LinearLayoutManager(context));
-            recyclerView.setAdapter(new MyFrmTelefonoRecyclerViewAdapter(PlaceholderContent.ITEMS));
-        } else {
-            view = inflater.inflate(R.layout.fragment_telefono, container, false);
-        }
-        return view;
+        return inflater.inflate(R.layout.fragment_telefono, container, false);
     }
 
     @Override
@@ -244,9 +231,9 @@ public class FrmTelefono extends Fragment {
                     break;
 
                 case LLAMADA_ACTIVA:
-                    estadoTexto = getString(R.string.String_estado_llamada_saliente);
+                    estadoTexto = getString(R.string.String_estado_llamada_activa);
                     desactivarDial();
-                    iconRes = android.R.drawable.sym_call_outgoing;
+                    iconRes = android.R.drawable.ic_menu_close_clear_cancel; // Icono para colgar (cruz)
                     break;
 
                 case LLAMADA_ENTRANTE:
@@ -263,26 +250,28 @@ public class FrmTelefono extends Fragment {
 
                 case LLAMADA_FINALIZADA:
                     estadoTexto = getString(R.string.String_estado_llamada_finalizada);
-                    activarDial();
-                    iconRes = android.R.drawable.stat_sys_phone_call;
+                    activarDial(true);
+                    iconRes = android.R.drawable.ic_menu_call; // Restaurar icono normal para llamar
                     break;
 
                 case LLAMADA_ERROR:
                     estadoTexto = getString(R.string.String_estado_llamada_error);
-                    activarDial();
+                    activarDial(false);
                     iconRes = android.R.drawable.stat_notify_error;
                     break;
 
                 default:
-                    activarDial();
+                    activarDial(true);
                     break;
             }
         } else {
-            activarDial();
+            estadoTexto = "";
+            activarDial(true);
+            numeroSalida = "";
         }
 
         if (txtViewNumero != null) {
-            String mensaje = String.format(Locale.getDefault(), "%d %s %s", numTelefono, estadoTexto, numeroSalida);
+            String mensaje = String.format(Locale.getDefault(), "%d %s %s", numTelefono, estadoTexto, numeroSalida).trim();
             txtViewNumero.setText(mensaje);
         }
 
@@ -300,16 +289,17 @@ public class FrmTelefono extends Fragment {
         }
     }
 
-    private void activarDial() {
+    private void activarDial(boolean clearText) {
         if (edTxtNumSalida != null) {
-            edTxtNumSalida.setText("");
+            if (clearText) {
+                edTxtNumSalida.setText("");
+            }
             edTxtNumSalida.setEnabled(true);
         }
     }
 
     private void desactivarDial() {
         if (edTxtNumSalida != null) {
-            edTxtNumSalida.setText("");
             edTxtNumSalida.setEnabled(false);
         }
     }
@@ -319,7 +309,7 @@ public class FrmTelefono extends Fragment {
     }
 
     public boolean recibirLlamada(int numLlamando) {
-        if (estado != null) return false;
+        if (estado != null && estado != Estado.LLAMADA_FINALIZADA && estado != Estado.LLAMADA_ERROR) return false;
         if (edTxtNumSalida != null) {
             edTxtNumSalida.setText(String.valueOf(numLlamando));
         }
